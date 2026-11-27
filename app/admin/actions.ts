@@ -3,8 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { productCategories } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+
+const allowedCategories = new Set(productCategories.map((category) => category.value));
 
 function slugify(value: string) {
   return value
@@ -25,10 +28,10 @@ function skuPrefix(name: string) {
 }
 
 const dressGuide = [
-  { size: "XS", bust: 82, waist: 66, hip: 90, length: 120 },
-  { size: "S", bust: 86, waist: 70, hip: 94, length: 121 },
-  { size: "M", bust: 92, waist: 76, hip: 100, length: 122 },
-  { size: "L", bust: 98, waist: 82, hip: 106, length: 123 },
+  { size: "XS", bust: 32.3, waist: 26, hip: 35.4, length: 47.2 },
+  { size: "S", bust: 33.9, waist: 27.6, hip: 37, length: 47.6 },
+  { size: "M", bust: 36.2, waist: 29.9, hip: 39.4, length: 48 },
+  { size: "L", bust: 38.6, waist: 32.3, hip: 41.7, length: 48.4 },
 ];
 
 export async function signIn(formData: FormData) {
@@ -60,7 +63,10 @@ export async function signOut() {
 export async function createProduct(formData: FormData) {
   const user = await requireAdmin();
   const name = String(formData.get("name") || "").trim();
-  const category = String(formData.get("category") || "dress");
+  const categoryRaw = String(formData.get("category") || "dress");
+  const category = allowedCategories.has(categoryRaw as (typeof productCategories)[number]["value"])
+    ? categoryRaw
+    : "dress";
   const description = String(formData.get("description") || "").trim();
   const fabric = String(formData.get("fabric") || "").trim();
   const care = String(formData.get("care") || "").trim();
@@ -77,7 +83,7 @@ export async function createProduct(formData: FormData) {
     });
   const sizes = ["XS", "S", "M", "L"].filter((size) => formData.get(`size_${size}`) === "on");
   if (name.length < 2 || colours.length === 0 || sizes.length === 0 || !Number.isFinite(price) || price < 0) {
-    redirect("/admin/products/new?error=Check the name, colours, sizes, and price.");
+    redirect("/admin/products/new?error=Check the name, colors, sizes, and price.");
   }
   const admin = createAdminClient();
   const slugBase = slugify(name);
@@ -98,7 +104,7 @@ export async function createProduct(formData: FormData) {
       status: "draft",
       size_guide: dressGuide.filter((row) => sizes.includes(row.size)),
       body_guide:
-        "These figures are garment measurements in centimetres, not body measurements. Compare them with your own measurements. If you are between sizes, choose the larger size.",
+        "These figures are garment measurements in inches, not body measurements. Compare them with your own measurements. If you are between sizes, choose the larger size.",
     })
     .select("id")
     .single();
@@ -147,6 +153,10 @@ export async function saveProductDetails(formData: FormData) {
   } catch {
     redirect(`/admin/products/${id}?error=The size guide must be valid JSON.`);
   }
+  const categoryRaw = String(formData.get("category") || "dress");
+  const category = allowedCategories.has(categoryRaw as (typeof productCategories)[number]["value"])
+    ? categoryRaw
+    : "dress";
   const { error } = await admin
     .from("products")
     .update({
@@ -157,7 +167,7 @@ export async function saveProductDetails(formData: FormData) {
       fit_note: String(formData.get("fitNote") || ""),
       body_guide: String(formData.get("bodyGuide") || ""),
       model_measurements: String(formData.get("modelMeasurements") || "").trim() || null,
-      category: String(formData.get("category") || "dress"),
+      category,
       size_guide: sizeGuide,
     })
     .eq("id", id);
@@ -196,7 +206,7 @@ export async function saveVariants(formData: FormData) {
     const hex = String(formData.get(`hex_${variant.id}`) || "").trim();
     const size = String(formData.get(`size_${variant.id}`) || "").trim();
     if (!sku || !colour || !size || !Number.isFinite(price) || price < 0 || !Number.isInteger(stock) || stock < 0) {
-      redirect(`/admin/products/${productId}?error=Check every SKU, price, colour, size, and stock value.`);
+      redirect(`/admin/products/${productId}?error=Check every SKU, price, color, size, and stock value.`);
     }
     const { error } = await admin
       .from("product_variants")
@@ -372,7 +382,7 @@ export async function markOrder(formData: FormData) {
   });
   const result = data as { ok?: boolean; message?: string } | null;
   if (error || !result?.ok) {
-    redirect(`/admin/orders/${orderId}?error=${encodeURIComponent(result?.message || error?.message || "Could not update fulfilment.")}`);
+    redirect(`/admin/orders/${orderId}?error=${encodeURIComponent(result?.message || error?.message || "Could not update fulfillment.")}`);
   }
   revalidatePath(`/admin/orders/${orderId}`);
   revalidatePath("/admin/orders");
@@ -386,9 +396,16 @@ export async function saveSettings(formData: FormData) {
     const value = String(formData.get(name) || "").trim();
     return value || null;
   };
+  const taxRaw = String(formData.get("salesTaxPercent") ?? "").trim();
+  const taxPercent = taxRaw === "" ? 0 : Number(taxRaw);
+  const taxUpdate =
+    Number.isFinite(taxPercent) && taxPercent >= 0 && taxPercent <= 25
+      ? { sales_tax_millipercent: Math.round(taxPercent * 1000) }
+      : {};
   await admin
     .from("store_settings")
     .update({
+      ...taxUpdate,
       contact_email: blank("contactEmail"),
       contact_phone: blank("contactPhone"),
       whatsapp: blank("whatsapp"),
@@ -400,6 +417,8 @@ export async function saveSettings(formData: FormData) {
       pickup_address: blank("pickupAddress"),
       pickup_hours: blank("pickupHours"),
       pickup_instructions: blank("pickupInstructions"),
+      shipping_note: blank("shippingNote"),
+      returns_note: blank("returnsNote"),
       low_stock_threshold: Number(formData.get("lowStockThreshold") || 2),
       reservation_ttl_minutes: Number(formData.get("reservationTtl") || 30),
     })

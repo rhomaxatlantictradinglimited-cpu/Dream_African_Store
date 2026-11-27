@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { addBagLine } from "@/lib/bag";
 import type { CatalogProduct } from "@/lib/catalog/load";
 import { formatMoney } from "@/lib/format";
+import { QuantityStepper } from "@/components/quantity-stepper";
 import { primaryClass } from "@/components/styles";
 
 const measureLabels: Record<string, string> = {
@@ -33,6 +34,7 @@ export function BuyBox({
   }, [product.variants]);
   const [colour, setColour] = useState(colours[0]?.name ?? "");
   const [size, setSize] = useState("");
+  const [quantity, setQuantity] = useState(1);
   const [imageIndex, setImageIndex] = useState(0);
   const [added, setAdded] = useState(false);
 
@@ -57,7 +59,7 @@ export function BuyBox({
     if (!selected || selected.availability === "sold_out") return;
     addBagLine({
       variantId: selected.id,
-      quantity: 1,
+      quantity,
       seenPricePesewas: selected.pricePesewas,
     });
     setAdded(true);
@@ -66,7 +68,7 @@ export function BuyBox({
   return (
     <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
       <div className="lg:col-span-7">
-        <div className="relative aspect-[3/4] bg-rose/40">
+        <div className="relative aspect-[3/4] overflow-hidden rounded-3xl bg-canvas">
           {activeImage ? (
             <Image
               src={`/media/${activeImage.id}`}
@@ -78,7 +80,7 @@ export function BuyBox({
             />
           ) : (
             <p className="absolute inset-0 grid place-items-center px-6 text-center text-sm text-muted">
-              Photographs for this colour have not been added yet.
+              Photographs for this color have not been added yet.
             </p>
           )}
         </div>
@@ -91,7 +93,7 @@ export function BuyBox({
                 aria-label={`Show photograph ${index + 1}`}
                 aria-current={index === imageIndex}
                 onClick={() => setImageIndex(index)}
-                className={`relative h-20 w-16 bg-rose/40 ${index === imageIndex ? "ring-2 ring-plum" : ""}`}
+                className={`relative h-20 w-16 overflow-hidden rounded-xl bg-canvas ${index === imageIndex ? "ring-2 ring-brand" : ""}`}
               >
                 <Image src={`/media/${image.id}`} alt="" fill sizes="64px" className="object-cover" />
               </button>
@@ -102,16 +104,16 @@ export function BuyBox({
 
       <div className="lg:col-span-5 lg:py-4">
         {returnTo ? (
-          <Link href={returnTo} className="text-sm text-muted hover:text-espresso">
+          <Link href={returnTo} className="text-sm font-medium text-muted hover:text-brand">
             Back to results
           </Link>
         ) : null}
-        <h1 className="mt-2 font-serif text-5xl leading-none text-espresso">{product.name}</h1>
-        <p className="mt-4 text-lg">{formatMoney(price)}</p>
-        <p className="mt-4 max-w-md leading-relaxed text-espresso/80">{product.description}</p>
+        <h1 className="mt-2 font-serif text-4xl leading-none font-semibold text-ink sm:text-5xl">{product.name}</h1>
+        <p className="mt-4 text-xl font-semibold text-ink">{formatMoney(price)}</p>
+        <p className="mt-4 max-w-md leading-relaxed text-muted">{product.description}</p>
 
         <fieldset className="mt-8">
-          <legend className="text-sm font-medium">Colour</legend>
+          <legend className="text-sm font-semibold">Color</legend>
           <div className="mt-3 flex flex-wrap gap-2">
             {colours.map((swatch) => {
               const selectedColour = swatch.name === colour;
@@ -121,10 +123,10 @@ export function BuyBox({
                   type="button"
                   aria-pressed={selectedColour}
                   onClick={() => chooseColour(swatch.name)}
-                  className={`flex items-center gap-2 border px-3 py-2 text-sm ${selectedColour ? "border-plum bg-rose" : "border-line bg-white"}`}
+                  className={`flex items-center gap-2 rounded-full border px-3 py-2 text-sm ${selectedColour ? "border-brand bg-brand-soft text-brand-ink" : "border-line bg-white"}`}
                 >
                   <span
-                    className="h-4 w-4 border border-espresso/20"
+                    className="h-4 w-4 rounded-full border border-ink/15"
                     style={{ backgroundColor: swatch.hex }}
                     aria-hidden
                   />
@@ -136,7 +138,7 @@ export function BuyBox({
         </fieldset>
 
         <fieldset className="mt-6">
-          <legend className="text-sm font-medium">Size</legend>
+          <legend className="text-sm font-semibold">Size</legend>
           <div className="mt-3 grid grid-cols-4 gap-2">
             {sizes.map((variant) => {
               const soldOut = variant.availability === "sold_out";
@@ -151,7 +153,7 @@ export function BuyBox({
                     setSize(variant.sizeLabel);
                     setAdded(false);
                   }}
-                  className={`border px-2 py-3 text-sm ${isSelected ? "border-plum bg-rose" : "border-line bg-white"} disabled:text-muted`}
+                  className={`rounded-xl border px-2 py-3 text-sm font-medium ${isSelected ? "border-brand bg-brand-soft text-brand-ink" : "border-line bg-white"} disabled:text-muted`}
                 >
                   {variant.sizeLabel}
                   {soldOut ? <span className="mt-1 block text-xs">Sold out</span> : null}
@@ -165,7 +167,7 @@ export function BuyBox({
         </fieldset>
 
         <details className="mt-6 border-t border-line pt-4">
-          <summary className="cursor-pointer text-sm font-medium">Size guide, in centimetres</summary>
+          <summary className="cursor-pointer text-sm font-medium">Size guide, in inches</summary>
           <p className="mt-3 text-sm leading-relaxed text-muted">{product.bodyGuide}</p>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[28rem] text-left text-sm">
@@ -186,7 +188,7 @@ export function BuyBox({
                     <th scope="row" className="py-2 font-medium">{row.size}</th>
                     {measureKeys.map((key) => (
                       <td key={key} className="py-2">
-                        {row[key as keyof typeof row] ?? "—"}
+                        {typeof row[key as keyof typeof row] === "number" ? row[key as keyof typeof row] : "—"}
                       </td>
                     ))}
                   </tr>
@@ -207,20 +209,30 @@ export function BuyBox({
           <p><span className="font-medium">Fabric. </span>{product.fabric}</p>
           <p><span className="font-medium">Care. </span>{product.care}</p>
           {purchaseNote ? <p>{purchaseNote}</p> : null}
+          <p><Link href="/shipping" className="underline">Shipping and pickup</Link></p>
         </div>
 
+        <div className="mt-6">
+          <QuantityStepper
+            value={quantity}
+            onChange={(next) => {
+              setQuantity(next);
+              setAdded(false);
+            }}
+          />
+        </div>
         <button
           type="button"
-          className={`${primaryClass} mt-6 w-full sm:w-auto`}
+          className={`${primaryClass} mt-4 w-full sm:w-auto`}
           disabled={!selected || selected.availability === "sold_out"}
           onClick={add}
         >
-          {!size ? "Select a size" : selected?.availability === "sold_out" ? "Sold out" : "Add to bag"}
+          {!size ? "Select a size" : selected?.availability === "sold_out" ? "Sold out" : "Add to Cart"}
         </button>
         <p className="mt-3 min-h-6 text-sm" aria-live="polite">
           {added ? (
             <>
-              Added to your bag. <Link href="/bag" className="underline">View bag</Link>
+              Added to your cart. <Link href="/bag" className="underline">View cart</Link>
             </>
           ) : null}
         </p>

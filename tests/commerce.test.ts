@@ -27,7 +27,7 @@ function tokenHash() {
 
 function checkout(lines: { variant_id: string; quantity: number }[]) {
   return admin.rpc("create_pending_order", {
-    p_customer: { name: "Ama Mensah", email: "ama@example.com", phone: "0244000000" },
+    p_customer: { name: "Ama Mensah", email: "ama@example.com", phone: "2125550100" },
     p_lines: lines,
     p_fulfillment_type: "pickup",
     p_delivery_zone_id: null,
@@ -58,7 +58,7 @@ before(async () => {
     .update({
       pickup_enabled: true,
       pickup_name: "Test studio",
-      pickup_address: "East Legon, Accra",
+      pickup_address: "Test studio, United States",
     })
     .eq("id", 1);
 
@@ -179,7 +179,7 @@ test("a duplicate payment confirmation does not change stock twice", async () =>
     p_reference: order.payment_reference,
     p_provider_status: "success",
     p_amount: 89000,
-    p_currency: "GHS",
+    p_currency: "USD",
     p_payload: { source: "test" },
     p_event_id: `evt-${order.payment_reference}`,
   };
@@ -227,7 +227,7 @@ test("an owner can publish a dress, take a demo order, and mark pickup ready", a
   if (!variant.data) throw variant.error;
   await admin.from("variant_stock").insert({ variant_id: variant.data.id, on_hand: 3 });
   const created = await admin.rpc("create_pending_order", {
-    p_customer: { name: "Akua Boateng", email: "akua@example.com", phone: "0200000000" },
+    p_customer: { name: "Akua Boateng", email: "akua@example.com", phone: "6465550199" },
     p_lines: [{ variant_id: variant.data.id, quantity: 1 }],
     p_fulfillment_type: "pickup",
     p_delivery_zone_id: null,
@@ -243,7 +243,7 @@ test("an owner can publish a dress, take a demo order, and mark pickup ready", a
     p_reference: order.payment_reference,
     p_provider_status: "success",
     p_amount: 50000,
-    p_currency: "GHS",
+    p_currency: "USD",
     p_payload: {},
     p_event_id: null,
   });
@@ -277,7 +277,7 @@ test("payment after a released hold is flagged when stock is gone", async () => 
     p_reference: order.payment_reference,
     p_provider_status: "success",
     p_amount: 89000,
-    p_currency: "GHS",
+    p_currency: "USD",
     p_payload: {},
     p_event_id: null,
   });

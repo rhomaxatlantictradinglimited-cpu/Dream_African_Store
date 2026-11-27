@@ -1,5 +1,6 @@
 import { createProduct } from "@/app/admin/actions";
 import { fieldClass, primaryClass } from "@/components/styles";
+import { productCategories } from "@/lib/format";
 import { live } from "@/lib/request";
 
 export const instant = false;
@@ -20,18 +21,17 @@ export default async function NewProductPage({
       <form action={createProduct} className="mt-8 grid gap-4">
         <label className="text-sm font-medium" htmlFor="name">Name<input id="name" name="name" required className={fieldClass} /></label>
         <label className="text-sm font-medium" htmlFor="category">Category
-          <select id="category" name="category" className={fieldClass}>
-            <option value="dress">Dress</option>
-            <option value="co_ord">Co-ord</option>
-            <option value="top">Top</option>
-            <option value="skirt">Skirt</option>
+          <select id="category" name="category" className={fieldClass} defaultValue="dress">
+            {productCategories.map((category) => (
+              <option key={category.value} value={category.value}>{category.label}</option>
+            ))}
           </select>
         </label>
         <label className="text-sm font-medium" htmlFor="description">Description<textarea id="description" name="description" rows={3} className={fieldClass} /></label>
         <label className="text-sm font-medium" htmlFor="fabric">Fabric<input id="fabric" name="fabric" className={fieldClass} /></label>
         <label className="text-sm font-medium" htmlFor="care">Care<input id="care" name="care" className={fieldClass} /></label>
         <label className="text-sm font-medium" htmlFor="fitNote">Fit note<textarea id="fitNote" name="fitNote" rows={2} className={fieldClass} /></label>
-        <label className="text-sm font-medium" htmlFor="colours">Colours, one per line
+        <label className="text-sm font-medium" htmlFor="colours">Colors, one per line
           <textarea id="colours" name="colours" rows={3} className={fieldClass} defaultValue={"Plum #5C2E45"} required />
         </label>
         <fieldset>
@@ -42,8 +42,8 @@ export default async function NewProductPage({
             ))}
           </div>
         </fieldset>
-        <label className="text-sm font-medium" htmlFor="price">Price, GH₵<input id="price" name="price" inputMode="decimal" required className={fieldClass} defaultValue="890" /></label>
-        <label className="text-sm font-medium" htmlFor="stock">Opening stock for each size and colour<input id="stock" name="stock" inputMode="numeric" className={fieldClass} defaultValue="4" /></label>
+        <label className="text-sm font-medium" htmlFor="price">Price, USD<input id="price" name="price" inputMode="decimal" required className={fieldClass} defaultValue="890" /></label>
+        <label className="text-sm font-medium" htmlFor="stock">Opening stock for each size and color<input id="stock" name="stock" inputMode="numeric" className={fieldClass} defaultValue="4" /></label>
         <button className={primaryClass} type="submit">Create draft</button>
       </form>
     </main>

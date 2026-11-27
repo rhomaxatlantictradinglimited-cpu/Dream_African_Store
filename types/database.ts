@@ -165,7 +165,7 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "address_line": string | null,"created_at": string,"currency_code": string,"customer_email": string,"customer_name": string,"customer_phone": string,"delivery_fee_pesewas": number,"delivery_zone_id": string | null,"fulfillment_status": string,"fulfillment_type": string,"id": string,"landmark": string | null,"needs_review": boolean,"payment_status": string,"reference": string,"reservation_expires_at": string,"review_reason": string | null,"status_token_hash": string,"subtotal_pesewas": number,"total_pesewas": number,"town": string | null,"updated_at": string,"zone_name": string | null
+                    "address_line": string | null,"created_at": string,"currency_code": string,"customer_email": string,"customer_name": string,"customer_phone": string,"delivery_fee_pesewas": number,"delivery_zone_id": string | null,"fulfillment_status": string,"fulfillment_type": string,"id": string,"landmark": string | null,"needs_review": boolean,"payment_status": string,"reference": string,"reservation_expires_at": string,"review_reason": string | null,"status_token_hash": string,"subtotal_pesewas": number,"tax_pesewas": number,"total_pesewas": number,"town": string | null,"updated_at": string,"zone_name": string | null
                   }
                   ComputedFields: never
                   Insert: {
@@ -279,14 +279,14 @@ isOneToOne: false
                   ]
                 },"store_settings": {
                   Row: {
-                    "contact_email": string | null,"contact_phone": string | null,"currency_code": string,"facebook_url": string | null,"id": number,"instagram_url": string | null,"low_stock_threshold": number,"market_code": string,"pickup_address": string | null,"pickup_enabled": boolean,"pickup_hours": string | null,"pickup_instructions": string | null,"pickup_name": string | null,"reservation_ttl_minutes": number,"store_name": string,"tiktok_url": string | null,"updated_at": string,"whatsapp": string | null
+                    "contact_email": string | null,"contact_phone": string | null,"currency_code": string,"facebook_url": string | null,"id": number,"instagram_url": string | null,"low_stock_threshold": number,"market_code": string,"pickup_address": string | null,"pickup_enabled": boolean,"pickup_hours": string | null,"pickup_instructions": string | null,"pickup_name": string | null,"reservation_ttl_minutes": number,"returns_note": string | null,"sales_tax_millipercent": number,"shipping_note": string | null,"store_name": string,"tiktok_url": string | null,"updated_at": string,"whatsapp": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "contact_email"?: string | null,"contact_phone"?: string | null,"currency_code"?: string,"facebook_url"?: string | null,"id"?: number,"instagram_url"?: string | null,"low_stock_threshold"?: number,"market_code"?: string,"pickup_address"?: string | null,"pickup_enabled"?: boolean,"pickup_hours"?: string | null,"pickup_instructions"?: string | null,"pickup_name"?: string | null,"reservation_ttl_minutes"?: number,"store_name"?: string,"tiktok_url"?: string | null,"updated_at"?: string,"whatsapp"?: string | null
+                    "contact_email"?: string | null,"contact_phone"?: string | null,"currency_code"?: string,"facebook_url"?: string | null,"id"?: number,"instagram_url"?: string | null,"low_stock_threshold"?: number,"market_code"?: string,"pickup_address"?: string | null,"pickup_enabled"?: boolean,"pickup_hours"?: string | null,"pickup_instructions"?: string | null,"pickup_name"?: string | null,"reservation_ttl_minutes"?: number,"returns_note"?: string | null,"sales_tax_millipercent"?: number,"shipping_note"?: string | null,"store_name"?: string,"tiktok_url"?: string | null,"updated_at"?: string,"whatsapp"?: string | null
                   }
                   Update: {
-                    "contact_email"?: string | null,"contact_phone"?: string | null,"currency_code"?: string,"facebook_url"?: string | null,"id"?: number,"instagram_url"?: string | null,"low_stock_threshold"?: number,"market_code"?: string,"pickup_address"?: string | null,"pickup_enabled"?: boolean,"pickup_hours"?: string | null,"pickup_instructions"?: string | null,"pickup_name"?: string | null,"reservation_ttl_minutes"?: number,"store_name"?: string,"tiktok_url"?: string | null,"updated_at"?: string,"whatsapp"?: string | null
+                    "contact_email"?: string | null,"contact_phone"?: string | null,"currency_code"?: string,"facebook_url"?: string | null,"id"?: number,"instagram_url"?: string | null,"low_stock_threshold"?: number,"market_code"?: string,"pickup_address"?: string | null,"pickup_enabled"?: boolean,"pickup_hours"?: string | null,"pickup_instructions"?: string | null,"pickup_name"?: string | null,"reservation_ttl_minutes"?: number,"returns_note"?: string | null,"sales_tax_millipercent"?: number,"shipping_note"?: string | null,"store_name"?: string,"tiktok_url"?: string | null,"updated_at"?: string,"whatsapp"?: string | null
                   }
                   Relationships: [
                     

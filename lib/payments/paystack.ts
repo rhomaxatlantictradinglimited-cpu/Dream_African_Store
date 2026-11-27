@@ -33,10 +33,10 @@ export async function initializePaystackTransaction(input: {
     body: JSON.stringify({
       email: input.email,
       amount: String(input.amountPesewas),
-      currency: "GHS",
+      currency: "USD",
       reference: input.reference,
       callback_url: input.callbackUrl,
-      channels: ["card", "mobile_money"],
+      channels: ["card"],
     }),
   });
   const body = (await response.json()) as {

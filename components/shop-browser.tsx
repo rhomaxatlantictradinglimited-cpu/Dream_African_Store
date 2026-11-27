@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import type { CatalogProduct } from "@/lib/catalog/load";
@@ -10,23 +9,28 @@ import {
   withoutFilter,
   type ShopFilters,
 } from "@/lib/catalog/filters";
-import { categoryLabel, formatMoney } from "@/lib/format";
+import { ProductCard } from "@/components/product-card";
 import { fieldClass, primaryClass, quietClass } from "@/components/styles";
+import { categoryLabel } from "@/lib/format";
 
 export function ShopBrowser({
   basePath,
   filters,
   products,
   options,
+  queryExtras,
 }: {
   basePath: string;
   filters: ShopFilters;
   products: { product: CatalogProduct; variants: CatalogProduct["variants"] }[];
   options: { categories: string[]; sizes: string[]; colours: string[] };
+  queryExtras?: Record<string, string>;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const chips = appliedFilters(filters);
-  const returnTo = `${basePath}${filtersToQuery(filters)}`;
+  const preserved = filtersToQuery({ ...filters, q: undefined, category: undefined, size: undefined, colour: undefined, minPesewas: undefined, maxPesewas: undefined, availability: undefined, sort: "newest" }, queryExtras);
+  const returnTo = `${basePath}${filtersToQuery(filters, queryExtras)}`;
+  const hidden = Object.entries(queryExtras ?? {}).filter(([, value]) => value);
 
   const fields = (prefix: string) => (
     <div className="grid gap-4">
@@ -53,7 +57,7 @@ export function ShopBrowser({
         </select>
       </label>
       <label className="text-sm" htmlFor={`${prefix}-colour`}>
-        Colour
+        Color
         <select id={`${prefix}-colour`} name="colour" defaultValue={filters.colour ?? ""} className={fieldClass}>
           <option value="">All</option>
           {options.colours.map((colour) => (
@@ -63,11 +67,11 @@ export function ShopBrowser({
       </label>
       <div className="grid grid-cols-2 gap-3">
         <label className="text-sm" htmlFor={`${prefix}-min`}>
-          Minimum GH₵
+          Minimum $
           <input id={`${prefix}-min`} name="min" inputMode="decimal" defaultValue={filters.minPesewas != null ? String(filters.minPesewas / 100) : ""} className={fieldClass} />
         </label>
         <label className="text-sm" htmlFor={`${prefix}-max`}>
-          Maximum GH₵
+          Maximum $
           <input id={`${prefix}-max`} name="max" inputMode="decimal" defaultValue={filters.maxPesewas != null ? String(filters.maxPesewas / 100) : ""} className={fieldClass} />
         </label>
       </div>
@@ -88,6 +92,9 @@ export function ShopBrowser({
           <option value="name">Name</option>
         </select>
       </label>
+      {hidden.map(([key, value]) => (
+        <input key={`${prefix}-${key}`} type="hidden" name={key} value={value} />
+      ))}
       <button className={primaryClass} type="submit">Apply filters</button>
     </div>
   );
@@ -104,10 +111,10 @@ export function ShopBrowser({
           </button>
           <p className="text-sm text-muted">{products.length} pieces</p>
         </div>
-        <dialog ref={dialogRef} className="m-0 mt-auto h-[min(85svh,40rem)] w-full max-w-none bg-ivory p-0 text-espresso backdrop:bg-espresso/40">
+        <dialog ref={dialogRef} className="m-0 mt-auto h-[min(85svh,40rem)] w-full max-w-none rounded-t-3xl bg-white p-0 text-ink backdrop:bg-ink/40">
           <form action={basePath} className="flex h-full flex-col">
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
-              <h2 className="font-serif text-3xl">Filters</h2>
+              <h2 className="font-serif text-3xl font-semibold">Filters</h2>
               <button type="button" className={quietClass} onClick={() => dialogRef.current?.close()}>Close</button>
             </div>
             <div className="flex-1 overflow-y-auto px-4 py-4">{fields("sheet")}</div>
@@ -119,8 +126,8 @@ export function ShopBrowser({
             {chips.map((chip) => (
               <li key={chip.key}>
                 <Link
-                  href={`${basePath}${filtersToQuery(withoutFilter(filters, chip.key))}`}
-                  className="inline-flex items-center gap-2 bg-rose px-3 py-1.5 text-sm"
+                  href={`${basePath}${filtersToQuery(withoutFilter(filters, chip.key), queryExtras)}`}
+                  className="inline-flex items-center gap-2 rounded-full bg-brand-soft px-3 py-1.5 text-sm font-medium text-brand-ink"
                 >
                   {chip.key === "category" ? categoryLabel(chip.label) : chip.label}
                   <span aria-hidden>×</span>
@@ -129,7 +136,7 @@ export function ShopBrowser({
               </li>
             ))}
             <li>
-              <Link href={basePath} className="inline-flex px-2 py-1.5 text-sm underline">
+              <Link href={`${basePath}${preserved}`} className="inline-flex px-2 py-1.5 text-sm font-medium text-brand underline">
                 Clear all
               </Link>
             </li>
@@ -140,46 +147,18 @@ export function ShopBrowser({
           <p className="py-16 text-muted">No pieces match these filters.</p>
         ) : (
           <ul className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3">
-            {products.map(({ product, variants }) => {
-              const colour = filters.colour
-                ? variants.find((variant) => variant.colourName.toLowerCase() === filters.colour?.toLowerCase())
-                : variants[0];
-              const prices = [...new Set(variants.map((variant) => variant.pricePesewas))];
-              const priceLabel = prices.length > 1 ? `From ${formatMoney(Math.min(...prices))}` : formatMoney(prices[0] ?? 0);
-              const colourLabel = [...new Set(variants.map((variant) => variant.colourName))].join(", ");
-              const imageId = productImage(product, colour?.colourName);
-              return (
-                <li key={product.id}>
-                  <Link href={`/products/${product.slug}?return=${encodeURIComponent(returnTo)}`} className="block">
-                    <div className="relative aspect-[3/4] bg-rose/40">
-                      {imageId ? (
-                        <Image
-                          src={`/media/${imageId.id}`}
-                          alt={imageId.alt}
-                          fill
-                          sizes="(min-width: 1024px) 22vw, 50vw"
-                          className="object-cover"
-                        />
-                      ) : null}
-                    </div>
-                    <h2 className="mt-3 font-serif text-2xl leading-tight">{product.name}</h2>
-                    <p className="mt-1 text-sm text-muted">{colourLabel}</p>
-                    <p className="mt-1 text-sm">{priceLabel}</p>
-                  </Link>
-                </li>
-              );
-            })}
+            {products.map(({ product, variants }) => (
+              <li key={product.id}>
+                <ProductCard
+                  product={product}
+                  variants={variants}
+                  href={`/products/${product.slug}?return=${encodeURIComponent(returnTo)}`}
+                />
+              </li>
+            ))}
           </ul>
         )}
       </div>
     </div>
-  );
-}
-
-function productImage(product: CatalogProduct, colour?: string) {
-  return (
-    product.images.find((image) => colour && image.colourName === colour) ??
-    product.images.find((image) => !image.colourName) ??
-    product.images[0]
   );
 }

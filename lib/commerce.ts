@@ -118,7 +118,7 @@ export async function quoteBag(lines: QuoteLineInput[]): Promise<BagQuote> {
     const product = row ? one(row.products) : null;
     const stock = row ? one(row.variant_stock) : null;
     if (!row || !product || product.status !== "published" || !row.active || !stock) {
-      removed.push("A piece in your bag is no longer available.");
+      removed.push("A piece in your cart is no longer available.");
       continue;
     }
     const available = Math.max(0, stock.on_hand - (held.get(row.id) ?? 0));

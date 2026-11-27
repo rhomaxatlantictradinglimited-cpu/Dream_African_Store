@@ -43,7 +43,8 @@ export default async function CollectionPage({
   };
   return (
     <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <h1 className="font-serif text-5xl">{collection.name}</h1>
+      <p className="text-xs font-semibold tracking-[0.2em] text-brand uppercase">Collection</p>
+      <h1 className="mt-2 font-serif text-5xl font-semibold text-ink">{collection.name}</h1>
       <p className="mt-3 max-w-xl leading-relaxed text-muted">{collection.description}</p>
       <div className="mt-8">
         <ShopBrowser basePath={`/collections/${collection.slug}`} filters={filters} products={products} options={options} />

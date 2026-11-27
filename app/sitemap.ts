@@ -9,6 +9,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: site, changeFrequency: "weekly", priority: 1 },
     { url: `${site}/shop`, changeFrequency: "daily", priority: 0.8 },
+    { url: `${site}/shipping`, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${site}/contact`, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${site}/privacy`, changeFrequency: "monthly", priority: 0.3 },
+    { url: `${site}/terms`, changeFrequency: "monthly", priority: 0.3 },
     ...collections.map((collection) => ({
       url: `${site}/collections/${collection.slug}`,
       changeFrequency: "weekly" as const,

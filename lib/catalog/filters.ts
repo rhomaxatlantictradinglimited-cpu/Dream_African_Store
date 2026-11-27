@@ -1,3 +1,5 @@
+import { formatMoney } from "@/lib/format";
+
 export type Availability = "in_stock" | "low" | "sold_out";
 
 export type ShopSort = "newest" | "price_asc" | "price_desc" | "name";

@@ -1,7 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { Availability, FilterProduct, FilterVariant } from "@/lib/catalog/filters";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, formatTaxPercent } from "@/lib/format";
 
 export type SizeMeasure = {
   size: string;
@@ -42,6 +42,9 @@ export type StoreSettings = {
   pickupAddress: string | null;
   pickupHours: string | null;
   pickupInstructions: string | null;
+  salesTaxMillipercent: number;
+  shippingNote: string | null;
+  returnsNote: string | null;
 };
 
 export type DeliveryZone = {
@@ -223,6 +226,9 @@ export async function loadSettings(): Promise<{ settings: StoreSettings; zones: 
       pickupAddress: settings.pickup_address,
       pickupHours: settings.pickup_hours,
       pickupInstructions: settings.pickup_instructions,
+      salesTaxMillipercent: settings.sales_tax_millipercent,
+      shippingNote: settings.shipping_note,
+      returnsNote: settings.returns_note,
     },
     zones: (zones ?? []).map((zone) => ({
       id: zone.id,
@@ -255,11 +261,14 @@ export function purchaseNote(settings: StoreSettings, zones: DeliveryZone[]) {
   const parts: string[] = [];
   if (zones.length > 0) {
     const lowest = Math.min(...zones.map((zone) => zone.feePesewas));
-    parts.push(`Delivery from ${formatMoney(lowest)}, depending on the zone.`);
+    parts.push(`Shipping from ${formatMoney(lowest)}, depending on the zone.`);
+  }
+  if (settings.salesTaxMillipercent > 0) {
+    parts.push(`Sales tax of ${formatTaxPercent(settings.salesTaxMillipercent)} is added to merchandise at checkout.`);
   }
   if (settings.pickupEnabled && settings.pickupAddress) {
     parts.push(
-      `Pickup from ${settings.pickupName ? `${settings.pickupName}, ` : ""}${settings.pickupAddress}${settings.pickupHours ? `. ${settings.pickupHours}` : ""}.`,
+      `Pickup from ${settings.pickupName ? `${settings.pickupName}, ` : ""}${settings.pickupAddress}${settings.pickupHours ? `. ${settings.pickupHours}` : "."}`,
     );
   }
   return parts.join(" ");

@@ -19,7 +19,7 @@ export default async function AdminHome() {
   };
   const cards = [
     { href: "/admin/orders?payment=paid", label: "Paid sales", value: formatMoney(Number(stats.paid_sales_pesewas)), note: `${stats.paid_order_count} paid orders` },
-    { href: "/admin/orders?fulfillment=open", label: "Awaiting fulfilment", value: String(stats.awaiting_count), note: "Paid and not completed" },
+    { href: "/admin/orders?fulfillment=open", label: "Awaiting fulfillment", value: String(stats.awaiting_count), note: "Paid and not completed" },
     { href: "/admin/inventory", label: "Low stock", value: String(stats.low_stock_count), note: "Published sizes at or below the threshold" },
     { href: "/admin/orders?review=1", label: "Needs review", value: String(stats.review_count), note: "Paid orders that need a decision" },
   ];

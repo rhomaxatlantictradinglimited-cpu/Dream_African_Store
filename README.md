@@ -1,8 +1,8 @@
 # DREAM AFRICAN STORE
 
-Contemporary clothing shop for Ghana. Shoppers browse the collection, choose a size and colour, and check out as a guest. The owner manages pieces, stock, and orders from `/admin`.
+Contemporary clothing shop for the United States. Shoppers browse the collection, choose a size and color, and check out as a guest. The owner manages pieces, stock, and orders from `/admin`.
 
-Amounts are stored in pesewas and shown as GH₵. Demo checkout is the default and does not call Paystack. It is refused when `NODE_ENV` is production.
+Amounts are stored as integer cents and shown as US dollars. Sales tax defaults to 0% until the owner sets a rate in Settings; it applies to merchandise only. Demo checkout is the default and does not call Paystack. It is refused when `NODE_ENV` is production.
 
 ## What you need
 
@@ -77,7 +77,7 @@ Leave `PAYMENT_MODE=demo` until you have test keys. For hosted Paystack checkout
 4. Expose the app with a tunnel and set the Paystack webhook URL to `https://<tunnel>/api/paystack/webhook`.
 5. Set `NEXT_PUBLIC_SITE_URL` to the public origin Paystack should redirect back to.
 
-The server initializes the transaction, sends the shopper to Paystack hosted checkout with card and mobile money, verifies the webhook from the raw body, then confirms status, currency, and amount with Paystack before marking the order paid.
+The server initializes the transaction in US dollars, sends the shopper to Paystack hosted card checkout, verifies the webhook from the raw body, then confirms status, currency, and amount with Paystack before marking the order paid.
 
 ## Reservation expiry
 
@@ -102,12 +102,14 @@ Open `http://localhost:3000`.
 ### Demo order
 
 1. Open The Plum Hour Dress.
-2. Choose Plum and size M. The size guide is in centimetres and separates garment measurements from body measurements.
-3. Add it to the bag and refresh. The bag remains.
-4. Check out as a guest and choose pickup.
-5. On the demo payment screen, mark the payment successful.
+2. Choose Plum and size M. The size guide is shown in inches and separates garment measurements from body measurements.
+3. Add it to the cart and refresh. The cart remains.
+4. Check out as a guest. Shipping uses U.S. city, state, and ZIP. Pickup only appears after the owner sets a real pickup address in Settings.
+5. On the demo payment screen, mark the payment successful. The cart clears on the paid order page.
 6. The private order link is the only way to see the order. The order number alone does not open it.
-7. Sign in as the owner, open the order, and mark it ready for collection. The customer page shows the new status, and that SKU’s stock has dropped by one.
+7. Sign in as the owner, open the order, and mark it ready for pickup. The customer page shows the new status, and that SKU’s stock has dropped by one.
+
+`/shipping`, `/contact`, and `/privacy` are public. Contact and pickup details stay empty until the owner fills Settings. Returns copy appears on `/shipping` when a returns note is set.
 
 ## Local URLs
 
@@ -122,7 +124,7 @@ Studio, analytics, realtime, and edge functions are turned off in `supabase/conf
 - Migrations and `supabase/seed.sql` applied on the local Supabase stack.
 - `npm test` passed, including the last-item reservation, a failed multi-item checkout with no leftover holds, a duplicate payment confirmation, guest and signed-in access denial, and the owner pickup update.
 - `npm run typecheck`, `npm run lint`, and `npm run build` passed.
-- In the browser, a guest chose The Plum Hour Dress in plum, size M, opened the centimetre size guide, kept the bag after refresh, chose pickup, completed the labelled demo payment, and opened the private order page. The owner saw SKU `PHD-PLUM-M` and GH₵ 890, marked it ready for collection, and the customer page updated. That SKU’s stock dropped by one, from 4 to 3.
+- In the browser, a guest chose The Plum Hour Dress in plum, size M, opened the size guide, kept the cart after refresh, chose pickup, completed the labelled demo payment, and opened the private order page. The owner saw SKU `PHD-PLUM-M` and $890.00, marked it ready for pickup, and the customer page updated. That SKU’s stock dropped by one, from 4 to 3.
 - The homepage keeps the portrait and “Shop the collection” on screen at 360×640 and 390×844, and places the portrait beside the headline at 1280px.
 - A shop URL for plum, size L, and in stock does not include The Plum Hour Dress, because plum large is sold out.
 

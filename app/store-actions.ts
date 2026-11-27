@@ -34,17 +34,24 @@ export type CheckoutState = {
   items?: QuoteItem[];
 };
 
+function isUsPhone(value: string) {
+  const digits = value.replace(/\D/g, "");
+  return digits.length === 10 || (digits.length === 11 && digits.startsWith("1"));
+}
+
 const checkoutSchema = z.object({
   name: z.string().trim().min(2, { error: "Enter the name for this order." }),
   email: z.email({ error: "Enter a valid email address." }),
   phone: z
     .string()
     .trim()
-    .min(10, { error: "Enter a phone number we can reach you on." })
-    .max(20, { error: "That phone number is too long." }),
-  fulfillment: z.enum(["delivery", "pickup"], { error: "Choose delivery or pickup." }),
+    .max(20, { error: "That phone number is too long." })
+    .refine(isUsPhone, { error: "Enter a U.S. phone number with an area code." }),
+  fulfillment: z.enum(["delivery", "pickup"], { error: "Choose shipping or pickup." }),
   zoneId: z.string().optional(),
-  town: z.string().optional(),
+  city: z.string().optional(),
+  state: z.string().optional(),
+  postalCode: z.string().optional(),
   address: z.string().optional(),
   landmark: z.string().optional(),
   acknowledgedSignature: z.string().optional(),
@@ -82,7 +89,9 @@ export async function startCheckout(
     phone: values.phone,
     fulfillment: values.fulfillment,
     zoneId: values.zoneId || undefined,
-    town: values.town,
+    city: values.city,
+    state: values.state,
+    postalCode: values.postalCode,
     address: values.address,
     landmark: values.landmark,
     acknowledgedSignature: values.acknowledgedSignature,
@@ -94,9 +103,13 @@ export async function startCheckout(
   const input = parsed.data;
   const errors: Record<string, string> = {};
   if (input.fulfillment === "delivery") {
-    if (!input.zoneId) errors.zoneId = "Choose a delivery zone.";
-    if (!input.town || input.town.trim().length < 2) errors.town = "Enter the town or area.";
-    if (!input.address || input.address.trim().length < 5) errors.address = "Enter the delivery address.";
+    if (!input.zoneId) errors.zoneId = "Choose a shipping zone.";
+    if (!input.city || input.city.trim().length < 2) errors.city = "Enter the city.";
+    if (!input.state || !/^[A-Za-z]{2}$/.test(input.state.trim())) errors.state = "Choose a state.";
+    if (!input.postalCode || !/^\d{5}(?:-\d{4})?$/.test(input.postalCode.trim())) {
+      errors.postalCode = "Enter a ZIP code.";
+    }
+    if (!input.address || input.address.trim().length < 5) errors.address = "Enter the street address.";
   }
   if (Object.keys(errors).length > 0) {
     return { error: "Check the highlighted fields.", fieldErrors: errors, values };
@@ -116,13 +129,13 @@ export async function startCheckout(
       .parse(JSON.parse(typeof rawLines === "string" ? rawLines : "[]"));
     lines = parsedLines;
   } catch {
-    return { error: "Your bag could not be read. Add the piece again.", values };
+    return { error: "Your cart could not be read. Add the piece again.", values };
   }
 
   const quote = await quoteBag(lines);
   if (quote.items.length === 0) {
     return {
-      error: quote.removed[0] ?? "Your bag is empty.",
+      error: quote.removed[0] ?? "Your cart is empty.",
       removed: quote.removed,
       values,
     };
@@ -147,7 +160,10 @@ export async function startCheckout(
     p_lines: quote.items.map((item) => ({ variant_id: item.variantId, quantity: item.quantity })),
     p_fulfillment_type: input.fulfillment,
     p_delivery_zone_id: input.fulfillment === "delivery" ? input.zoneId : null,
-    p_town: input.town ?? null,
+    p_town:
+      input.fulfillment === "delivery"
+        ? `${input.city?.trim()}, ${input.state?.trim().toUpperCase()} ${input.postalCode?.trim()}`
+        : null,
     p_address: input.address ?? null,
     p_landmark: input.landmark ?? null,
     p_token_hash: hashOrderToken(token),
@@ -164,7 +180,7 @@ export async function startCheckout(
   };
   if (!result.ok || !result.payment_reference) {
     return {
-      error: result.message ?? "A piece in your bag needs attention.",
+      error: result.message ?? "A piece in your cart needs attention.",
       changes: result.message ? [result.message] : undefined,
       values,
     };
@@ -190,7 +206,7 @@ export async function startCheckout(
         p_reference: result.payment_reference,
         p_provider_status: "abandoned",
         p_amount: result.total_pesewas,
-        p_currency: "GHS",
+        p_currency: "USD",
         p_payload: { reason: "initialize_failed" },
         p_event_id: null,
       });
@@ -215,7 +231,7 @@ export async function applyDemoPayment(outcome: "success" | "failed" | "pending"
   const reference = jar.get(REF_COOKIE)?.value;
   const token = jar.get(TOKEN_COOKIE)?.value;
   if (!reference || !token) {
-    return { error: "This checkout session has expired. Start again from your bag." };
+    return { error: "This checkout session has expired. Start again from your cart." };
   }
   const admin = createAdminClient();
   const { data: payment, error } = await admin
@@ -236,14 +252,16 @@ export async function applyDemoPayment(outcome: "success" | "failed" | "pending"
   });
   if (confirmError) return { error: "The demo payment could not be recorded." };
   const result = data as { ok?: boolean; message?: string; payment_status?: string };
-  if (outcome === "success" && result.ok) redirect(`/orders/${token}`);
+  if (outcome === "success" && result.ok) {
+    return { redirectTo: `/orders/${token}` };
+  }
   if (outcome === "pending") {
     return { message: "The demo payment is still pending. No stock has been taken." };
   }
   return {
     message:
       outcome === "abandoned"
-        ? "The demo payment was cancelled and the reserved pieces were released."
+        ? "The demo payment was canceled and the reserved pieces were released."
         : "The demo payment failed and the reserved pieces were released.",
   };
 }

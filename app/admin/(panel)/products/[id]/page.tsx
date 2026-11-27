@@ -13,6 +13,7 @@ import {
   uploadImage,
 } from "@/app/admin/actions";
 import { fieldClass, primaryClass, quietClass } from "@/components/styles";
+import { productCategories } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { live } from "@/lib/request";
 
@@ -69,10 +70,9 @@ export default async function EditProductPage({
         <label className="text-sm font-medium" htmlFor="name">Name<input id="name" name="name" defaultValue={product.name} className={fieldClass} /></label>
         <label className="text-sm font-medium" htmlFor="category">Category
           <select id="category" name="category" defaultValue={product.category} className={fieldClass}>
-            <option value="dress">Dress</option>
-            <option value="co_ord">Co-ord</option>
-            <option value="top">Top</option>
-            <option value="skirt">Skirt</option>
+            {productCategories.map((category) => (
+              <option key={category.value} value={category.value}>{category.label}</option>
+            ))}
           </select>
         </label>
         <label className="text-sm font-medium" htmlFor="description">Description<textarea id="description" name="description" defaultValue={product.description} rows={3} className={fieldClass} /></label>
@@ -81,7 +81,7 @@ export default async function EditProductPage({
         <label className="text-sm font-medium" htmlFor="fitNote">Fit note<textarea id="fitNote" name="fitNote" defaultValue={product.fit_note} rows={2} className={fieldClass} /></label>
         <label className="text-sm font-medium" htmlFor="bodyGuide">Body measurement note<textarea id="bodyGuide" name="bodyGuide" defaultValue={product.body_guide} rows={3} className={fieldClass} /></label>
         <label className="text-sm font-medium" htmlFor="modelMeasurements">Model measurements, optional<textarea id="modelMeasurements" name="modelMeasurements" defaultValue={product.model_measurements ?? ""} rows={2} className={fieldClass} /></label>
-        <label className="text-sm font-medium" htmlFor="sizeGuide">Garment size guide JSON<textarea id="sizeGuide" name="sizeGuide" defaultValue={JSON.stringify(product.size_guide, null, 2)} rows={8} className={fieldClass} /></label>
+        <label className="text-sm font-medium" htmlFor="sizeGuide">Garment size guide JSON, inches<textarea id="sizeGuide" name="sizeGuide" defaultValue={JSON.stringify(product.size_guide, null, 2)} rows={8} className={fieldClass} /></label>
         <button className={primaryClass} type="submit">Save details</button>
       </form>
 
@@ -97,7 +97,7 @@ export default async function EditProductPage({
                 <input type="hidden" name="productId" value={product.id} />
                 <input type="hidden" name="imageId" value={image.id} />
                 <label className="text-sm" htmlFor={`alt-${image.id}`}>Alt text<input id={`alt-${image.id}`} name="alt" defaultValue={image.alt} className={fieldClass} /></label>
-                <label className="text-sm" htmlFor={`colour-${image.id}`}>Colour, blank if it applies to every colour<input id={`colour-${image.id}`} name="colour" defaultValue={image.colour_name ?? ""} className={fieldClass} /></label>
+                <label className="text-sm" htmlFor={`colour-${image.id}`}>Color, blank if it applies to every color<input id={`colour-${image.id}`} name="colour" defaultValue={image.colour_name ?? ""} className={fieldClass} /></label>
                 <div className="flex flex-wrap gap-2">
                   <button className={quietClass} type="submit">Save text</button>
                   <button className={quietClass} formAction={moveImage} name="direction" value="up" type="submit">Move up</button>
@@ -112,23 +112,23 @@ export default async function EditProductPage({
           <input type="hidden" name="productId" value={product.id} />
           <label className="text-sm font-medium" htmlFor="file">Upload<input id="file" name="file" type="file" accept="image/jpeg,image/png,image/webp" required className="mt-1 block text-sm" /></label>
           <label className="text-sm font-medium" htmlFor="upload-alt">Alt text<input id="upload-alt" name="alt" className={fieldClass} /></label>
-          <label className="text-sm font-medium" htmlFor="upload-colour">Colour name<input id="upload-colour" name="colour" className={fieldClass} /></label>
+          <label className="text-sm font-medium" htmlFor="upload-colour">Color name<input id="upload-colour" name="colour" className={fieldClass} /></label>
           <button className={primaryClass} type="submit">Upload photograph</button>
         </form>
       </section>
 
       <section>
-        <h2 className="font-serif text-3xl">Sizes and colours</h2>
+        <h2 className="font-serif text-3xl">Sizes and colors</h2>
         <form action={saveVariants} className="mt-4 overflow-x-auto">
           <input type="hidden" name="productId" value={product.id} />
           <table className="w-full min-w-[44rem] text-left text-sm">
             <thead>
               <tr className="border-b border-line text-muted">
-                <th className="py-2 font-medium">Colour</th>
+                <th className="py-2 font-medium">Color</th>
                 <th className="py-2 font-medium">Hex</th>
                 <th className="py-2 font-medium">Size</th>
                 <th className="py-2 font-medium">SKU</th>
-                <th className="py-2 font-medium">Price GH₵</th>
+                <th className="py-2 font-medium">Price, USD</th>
                 <th className="py-2 font-medium">Stock</th>
               </tr>
             </thead>
@@ -137,7 +137,7 @@ export default async function EditProductPage({
                 const stock = Array.isArray(variant.variant_stock) ? variant.variant_stock[0] : variant.variant_stock;
                 return (
                   <tr key={variant.id} className="border-b border-line/80">
-                    <td className="py-2 pr-2"><input name={`colour_${variant.id}`} defaultValue={variant.colour_name} aria-label={`Colour for ${variant.sku}`} className="w-full border border-line px-2 py-2" /></td>
+                    <td className="py-2 pr-2"><input name={`colour_${variant.id}`} defaultValue={variant.colour_name} aria-label={`Color for ${variant.sku}`} className="w-full border border-line px-2 py-2" /></td>
                     <td className="py-2 pr-2"><input name={`hex_${variant.id}`} defaultValue={variant.colour_hex} aria-label={`Hex for ${variant.sku}`} className="w-28 border border-line px-2 py-2" /></td>
                     <td className="py-2 pr-2"><input name={`size_${variant.id}`} defaultValue={variant.size_label} aria-label={`Size for ${variant.sku}`} className="w-16 border border-line px-2 py-2" /></td>
                     <td className="py-2 pr-2"><input name={`sku_${variant.id}`} defaultValue={variant.sku} aria-label={`SKU for ${variant.sku}`} className="w-full border border-line px-2 py-2" /></td>
@@ -151,16 +151,16 @@ export default async function EditProductPage({
           <label className="mt-4 block text-sm font-medium" htmlFor="reason">Reason, required if any stock number changed
             <input id="reason" name="reason" className={fieldClass} placeholder="Received a delivery" />
           </label>
-          <button className={`${primaryClass} mt-4`} type="submit">Save sizes and colours</button>
+          <button className={`${primaryClass} mt-4`} type="submit">Save sizes and colors</button>
         </form>
         <form action={addVariant} className="mt-8 grid max-w-xl gap-3 border border-line p-4">
-          <h3 className="font-medium">Add a size and colour</h3>
+          <h3 className="font-medium">Add a size and color</h3>
           <input type="hidden" name="productId" value={product.id} />
-          <label className="text-sm" htmlFor="new-colour">Colour<input id="new-colour" name="colour" required className={fieldClass} /></label>
+          <label className="text-sm" htmlFor="new-colour">Color<input id="new-colour" name="colour" required className={fieldClass} /></label>
           <label className="text-sm" htmlFor="new-hex">Hex<input id="new-hex" name="hex" defaultValue="#5C2E45" className={fieldClass} /></label>
           <label className="text-sm" htmlFor="new-size">Size<input id="new-size" name="size" required className={fieldClass} /></label>
           <label className="text-sm" htmlFor="new-sku">SKU<input id="new-sku" name="sku" required className={fieldClass} /></label>
-          <label className="text-sm" htmlFor="new-price">Price GH₵<input id="new-price" name="price" inputMode="decimal" required className={fieldClass} /></label>
+          <label className="text-sm" htmlFor="new-price">Price, USD<input id="new-price" name="price" inputMode="decimal" required className={fieldClass} /></label>
           <label className="text-sm" htmlFor="new-stock">Opening stock<input id="new-stock" name="stock" inputMode="numeric" defaultValue="0" className={fieldClass} /></label>
           <label className="text-sm" htmlFor="new-reason">Reason<input id="new-reason" name="reason" defaultValue="Opening stock" className={fieldClass} /></label>
           <button className={quietClass} type="submit">Add variant</button>

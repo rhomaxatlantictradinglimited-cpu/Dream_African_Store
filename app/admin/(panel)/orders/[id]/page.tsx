@@ -20,7 +20,7 @@ export default async function OrderPage({
   const admin = createAdminClient();
   const { data: order } = await admin
     .from("orders")
-    .select("id, reference, customer_name, customer_email, customer_phone, fulfillment_type, zone_name, town, address_line, landmark, delivery_fee_pesewas, subtotal_pesewas, total_pesewas, payment_status, fulfillment_status, needs_review, review_reason, created_at, order_items(id, product_name, sku, size_label, colour_name, quantity, unit_price_pesewas), payments(reference, status, provider, amount_pesewas), fulfillment_events(id, from_status, to_status, note, created_at, admin_user_id)")
+    .select("id, reference, customer_name, customer_email, customer_phone, fulfillment_type, zone_name, town, address_line, landmark, delivery_fee_pesewas, subtotal_pesewas, tax_pesewas, total_pesewas, payment_status, fulfillment_status, needs_review, review_reason, created_at, order_items(id, product_name, sku, size_label, colour_name, quantity, unit_price_pesewas), payments(reference, status, provider, amount_pesewas), fulfillment_events(id, from_status, to_status, note, created_at, admin_user_id)")
     .eq("id", id)
     .maybeSingle();
   if (!order) notFound();
@@ -38,9 +38,9 @@ export default async function OrderPage({
       : null;
   const nextLabel =
     nextStep === "ready_for_pickup"
-      ? "Mark ready for collection"
+      ? "Mark ready for pickup"
       : nextStep === "dispatched"
-        ? "Mark dispatched"
+        ? "Mark shipped"
         : nextStep === "completed"
           ? "Mark completed"
           : "";
@@ -69,7 +69,7 @@ export default async function OrderPage({
           </li>
         ))}
       </ul>
-      <p className="mt-4 text-sm">Delivery {formatMoney(order.delivery_fee_pesewas)} · Total {formatMoney(order.total_pesewas)}</p>
+      <p className="mt-4 text-sm">{order.fulfillment_type === "pickup" ? "Pickup" : "Shipping"} {formatMoney(order.delivery_fee_pesewas)} · Sales tax {formatMoney(order.tax_pesewas)} · Total {formatMoney(order.total_pesewas)}</p>
       <h2 className="mt-8 font-serif text-3xl">Payment</h2>
       <ul className="mt-3 text-sm">
         {order.payments.map((payment) => (
